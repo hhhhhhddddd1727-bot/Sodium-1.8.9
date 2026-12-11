@@ -1,0 +1,82 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        jcenter()
+        maven {
+            name = "forge"
+            url = "https://maven.minecraftforge.net/"
+        }
+        maven {
+            name = "forge-legacy"
+            url = "https://files.minecraftforge.net/maven"
+        }
+        maven {
+            name = "sonatype"
+            url = "https://oss.sonatype.org/content/repositories/snapshots/"
+        }
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+
+version = "1.0.11"
+group = "me.jellysquid.mods.sodium"
+archivesBaseName = "Sodium-1.8.9"
+
+sourceCompatibility = targetCompatibility = '1.8'
+compileJava {
+    sourceCompatibility = targetCompatibility = '1.8'
+    options.encoding = 'UTF-8'
+}
+
+minecraft {
+    version = "1.8.9-11.15.1.1902-1.8.9"
+    runDir = "run"
+    mappings = "stable_22"
+    clientRunArgs += ["--username", "Dev"]
+}
+
+dependencies {
+    // Client-side optimizations, no required external runtime libraries
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        expand 'version': project.version
+    }
+
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+    }
+}
+
+jar {
+    manifest {
+        attributes 'FMLCorePluginContainsFMLMod': 'false'
+    }
+}
+
+// Headless behavior checks use the existing Forge/Minecraft test classpath.
+task regressionCheck(type: JavaExec, dependsOn: testClasses) {
+    main = 'me.jellysquid.mods.sodium.RegressionChecks'
+    classpath = sourceSets.test.runtimeClasspath
+    args file("$buildDir/regression-checks").absolutePath
+}
+
+check.dependsOn regressionCheck
+
+// Optional GPU verification and a material preview; requires LWJGL native libraries.
+task glassRenderCheck(type: JavaExec, dependsOn: testClasses) {
+    main = 'me.jellysquid.mods.sodium.GlassRenderChecks'
+    classpath = sourceSets.test.runtimeClasspath
+    args file("$buildDir/previews").absolutePath
+    if (project.hasProperty('glassNativePath')) {
+        systemProperty 'org.lwjgl.librarypath', project.property('glassNativePath')
+    }
+}

@@ -1,0 +1,16 @@
+[
+{
+  "modid": "sodium",
+  "name": "Sodium",
+  "description": "A modern rendering optimization engine for Minecraft 1.8.9 Forge with entity culling, fast math, memory pooling, and a sleek video settings UI.",
+  "version": "${version}",
+  "mcversion": "1.8.9",
+  "url": "https://github.com/CaffeineMC/sodium-fabric",
+  "updateUrl": "",
+  "authorList": ["jellysquid3", "Sodium189 Team"],
+  "credits": "CaffeineMC, JellySquid, and the Minecraft 1.8.9 optimization community",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}
+]
